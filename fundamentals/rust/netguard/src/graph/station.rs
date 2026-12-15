@@ -27,7 +27,8 @@ impl Station {
     pub fn has_binding(&self, index: usize) -> bool {
         self.bindings.contains(&index)
     }
-    pub fn get_bindings(&self) -> Vec<usize> {
-        self.bindings.iter().copied().collect()
+    
+    pub fn bindings(&self) -> impl Iterator<Item= usize> {
+        self.bindings.iter().copied()
     }
 }
