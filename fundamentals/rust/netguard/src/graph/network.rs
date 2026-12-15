@@ -57,7 +57,7 @@ impl Network {
         self.stations
             .iter()
             .find(|s| s.name == name)
-            .map(|s| s.get_bindings())
+            .map(|s| s.bindings().collect())
     }
 
     pub fn check_if_station_exist(&self, name: &str) -> Option<usize> {
