@@ -3,9 +3,19 @@ import { defineConfig } from '@lynx-js/rspeedy';
 import { pluginQRCode } from '@lynx-js/qrcode-rsbuild-plugin';
 import { pluginReactLynx } from '@lynx-js/react-rsbuild-plugin';
 import type { AppConfig } from 'sparkling-app-cli';
+import { fileURLToPath } from 'node:url';
+
+const devServerHost = process.env.LYNX_DEV_SERVER_HOST || '10.0.2.2';
+const devServerPort = Number(process.env.LYNX_DEV_SERVER_PORT || 3000);
+const websocketTransport = fileURLToPath(
+  new URL('./src/dev/WebSocketTransport.ts', import.meta.url)
+);
 
 const lynxConfig = defineConfig({
   source: {
+    define: {
+      __LYNX_DEV_SERVER_HOST__: JSON.stringify(devServerHost),
+    },
     entry: {
       main: './src/pages/main/index.tsx',
       second: './src/pages/second/index.tsx',
@@ -16,6 +26,19 @@ const lynxConfig = defineConfig({
     filename: {
       bundle: '[name].lynx.bundle',
     },
+  },
+  dev: {
+    client: {
+      websocketTransport,
+    },
+    hmr: true,
+    liveReload: true,
+    assetPrefix: `http://${devServerHost}:${devServerPort}/`,
+  },
+  server: {
+    host: '0.0.0.0',
+    port: devServerPort,
+    strictPort: true,
   },
   plugins: [
     pluginQRCode({

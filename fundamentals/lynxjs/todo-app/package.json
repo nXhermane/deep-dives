@@ -12,6 +12,7 @@
   "type": "module",
   "scripts": {
     "build": "sparkling-app-cli build --copy",
+    "dev": "rspeedy dev --config .sparkling/lynx.config.ts",
     "autolink": "sparkling-app-cli autolink",
     "lint": "oxlint",
     "format": "oxfmt --write .",
@@ -29,6 +30,7 @@
     "@lynx-js/react-rsbuild-plugin": "^0.12.7",
     "@lynx-js/rspeedy": "^0.13.3",
     "@lynx-js/types": "^3.6.0",
+    "@lynx-js/websocket": "0.0.4",
     "@testing-library/jest-dom": "^6.9.1",
     "@types/react": "^18.3.20",
     "@vitest/coverage-v8": "^4.0.18",

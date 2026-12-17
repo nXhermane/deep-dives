@@ -9,9 +9,12 @@ import com.facebook.drawee.backends.pipeline.Fresco
 import com.facebook.imagepipeline.core.ImagePipelineConfig
 import com.facebook.imagepipeline.memory.PoolConfig
 import com.facebook.imagepipeline.memory.PoolFactory
+import com.lynx.service.devtool.LynxDevToolService
 import com.lynx.tasm.behavior.Behavior
 import com.lynx.tasm.behavior.LynxContext
 import com.lynx.tasm.behavior.ui.LynxUI
+import com.lynx.tasm.service.ILynxTrailService
+import com.lynx.tasm.service.LynxServiceCenter
 import com.tiktok.sparkling.hybridkit.HybridKit
 import com.tiktok.sparkling.hybridkit.config.BaseInfoConfig
 import com.tiktok.sparkling.hybridkit.config.SparklingHybridConfig
@@ -45,6 +48,17 @@ class SparklingApplication : Application() {
 
 
     private fun initHybridKit() {
+        if (BuildConfig.DEBUG) {
+            val devToolService = LynxDevToolService.INSTANCE
+            LynxServiceCenter.inst().registerService(devToolService)
+            LynxServiceCenter.inst().registerService(
+                ILynxTrailService::class.java,
+                SparklingHmrResourceExtension(BuildConfig.LYNX_DEV_SERVER_URL),
+            )
+            devToolService.setLynxDebugPresetValue(true)
+            devToolService.setLogBoxPresetValue(true)
+            devToolService.setLoadJsBridge(true)
+        }
         HybridKit.init(this)
         val baseInfoConfig = BaseInfoConfig(isDebug = BuildConfig.DEBUG)
         val lynxConfig = SparklingLynxConfig.build(this) {

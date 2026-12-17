@@ -25,13 +25,13 @@ export function App(props: { onMounted?: () => void }) {
     <scroll-view className="page-scroll" scroll-orientation="vertical">
       <view className="app">
         <view className="hero">
-          <text className="eyebrow">Sparkling · LynxJS</text>
+          <text className="eyebrow">Sparkling · je veux lapage</text>
           <image src={sparklingLogo} className="logo" />
           <text className="title">Sparkling Starter</text>
         </view>
         <view className="card">
           <view className="card__header">
-            <text className="card__title">Multi page demo</text>
+            <text className="card__title">Multi page demo </text>
             <text className="card__tag card__tag--outline">Router</text>
           </view>
           <text className="label">Scheme</text>
