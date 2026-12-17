@@ -27,6 +27,9 @@ importers:
       '@lynx-js/types':
         specifier: ^3.6.0
         version: 3.9.0
+      '@lynx-js/websocket':
+        specifier: 0.0.4
+        version: 0.0.4
       '@testing-library/jest-dom':
         specifier: ^6.9.1
         version: 6.9.1

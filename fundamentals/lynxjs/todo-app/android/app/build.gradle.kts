@@ -16,6 +16,14 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        val devServerHost = System.getenv("LYNX_DEV_SERVER_HOST") ?: "10.0.2.2"
+        val devServerPort = System.getenv("LYNX_DEV_SERVER_PORT") ?: "3000"
+        buildConfigField(
+            "String",
+            "LYNX_DEV_SERVER_URL",
+            "\"http://$devServerHost:$devServerPort\"",
+        )
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a"))
@@ -64,6 +72,8 @@ android {
         implementation("com.tiktok.sparkling:sparkling:2.0.1")
         implementation("com.tiktok.sparkling:sparkling-method:2.0.1")
         implementation("com.squareup.okhttp3:okhttp:4.9.0")
+        debugImplementation(libs.lynx.devtool)
+        debugImplementation(libs.lynx.service.devtool)
 
         implementation(libs.fresco)
         implementation(libs.fresco.animated.gif)

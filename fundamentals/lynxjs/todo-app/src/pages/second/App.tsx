@@ -14,7 +14,7 @@ export function App(props: { onMounted?: () => void }) {
   const onClose = useCallback(() => {
     close();
   }, []);
-
+ 
   return (
     <view className="page">
       <view className="App">
