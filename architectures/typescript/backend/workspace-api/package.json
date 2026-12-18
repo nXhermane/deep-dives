@@ -1,0 +1,41 @@
+{
+  "name": "workspace-api",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "node --env-file=.env --watch src/index.ts",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix && oxfmt",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "oxfmt --check && oxlint"
+  },
+  "dependencies": {
+    "@valibot/to-json-schema": "^1.8.1",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "typescript": "^7.0.2",
+    "valibot": "^1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/swagger-ui-express": "^4.1.8",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.29.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@12.29.0"
+}
