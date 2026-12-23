@@ -14,7 +14,8 @@
     "lint:fix": "oxlint --fix && oxfmt",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check": "oxfmt --check && oxlint"
+    "check": "oxfmt --check && oxlint",
+    "db:migrate": "node --env-file=.env migrations/migrate.ts"
   },
   "dependencies": {
     "@valibot/to-json-schema": "^1.8.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/swagger-ui-express": "^4.1.8",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0"
