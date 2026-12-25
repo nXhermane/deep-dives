@@ -1,4 +1,14 @@
+import * as v from 'valibot';
+
 export type ErrorDetails = Record<string, unknown>;
+
+export const ErrorResponseSchema = v.strictObject({
+  code: v.string(),
+  message: v.string(),
+  details: v.optional(v.record(v.string(), v.unknown())),
+});
+
+export type ErrorResponse = v.InferOutput<typeof ErrorResponseSchema>;
 
 export abstract class AppError extends Error {
   abstract readonly statusCode: number;
