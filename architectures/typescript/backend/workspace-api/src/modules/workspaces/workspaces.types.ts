@@ -1,59 +1,107 @@
-import * as v from "valibot";
+import * as v from 'valibot';
+import { RoomSchema } from '../rooms/rooms.types.ts';
 
 export const WorkspaceStatus = {
-  ACTIVE: "active",
-  INACTIVE: "inactive",
+  ACTIVE: 'active',
+  INACTIVE: 'inactive',
 } as const;
 
-export type WorkspaceStatus =
-  (typeof WorkspaceStatus)[keyof typeof WorkspaceStatus];
+export type WorkspaceStatus = (typeof WorkspaceStatus)[keyof typeof WorkspaceStatus];
 
 export const WorkspaceSchema = v.strictObject({
   id: v.string(),
-  name: v.pipe(v.string(), v.trim(), v.minLength(2)),
-  address: v.pipe(v.string(), v.trim(), v.minLength(2)),
-  city: v.pipe(v.string(), v.trim(), v.minLength(2)),
+  name: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
+  address: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
+  city: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
   status: v.enum(WorkspaceStatus),
   createdAt: v.pipe(v.string(), v.isoDateTimeSecond(), v.toDate()),
   updatedAt: v.pipe(v.string(), v.isoDateTimeSecond(), v.toDate()),
+  rooms: v.array(RoomSchema),
 });
 
 export type Workspace = v.InferOutput<typeof WorkspaceSchema>;
+export const WorkspaceRecordSchema = v.omit(WorkspaceSchema, ['rooms']);
+export type WorkspaceRecord = v.InferOutput<typeof WorkspaceRecordSchema>;
 
-export const RoomSchema = v.strictObject({
-  id: v.string(),
-  workspaceId: v.string(),
-  name: v.pipe(v.string(), v.trim(), v.minLength(2)),
-  capacity: v.pipe(v.number(), v.minValue(1)),
-  equipment: v.pipe(
-    v.array(v.pipe(v.string(), v.trim(), v.nonEmpty())),
-    v.nonEmpty(),
-  ),
-  reservationPolicy: v.pipe(v.string(), v.trim(), v.minLength(5)),
-  createdAt: v.pipe(v.string(), v.isoDateTimeSecond(), v.toDate()),
-  updatedAt: v.pipe(v.string(), v.isoDateTimeSecond(), v.toDate()),
+export const WorkspaceResponseSchema = v.strictObject({
+  workspace: WorkspaceSchema,
 });
 
-export type Room = v.InferOutput<typeof RoomSchema>;
+export const CreateWorkspaceResponseSchema = v.strictObject({
+  workspaceId: v.string(),
+});
 
-export const CreateWorkspaceSchema = v.omit(WorkspaceSchema, [
-  "createdAt",
-  "id",
-  "updatedAt",
-  "status",
-]);
+export const WorkspaceListResponseSchema = v.strictObject({
+  workspaces: v.array(WorkspaceRecordSchema),
+  page: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  limit: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(100)),
+  total: v.pipe(v.number(), v.integer(), v.minValue(0)),
+});
+
+export const CreateWorkspaceSchema = v.strictObject({
+  name: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
+  address: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
+  city: v.pipe(v.string(), v.trim(), v.minLength(2), v.maxLength(100)),
+});
 export type CreateWorkspaceInput = v.InferOutput<typeof CreateWorkspaceSchema>;
 
-export const UpdateWorkspaceSchema = v.partial(CreateWorkspaceSchema);
+export const UpdateWorkspaceSchema = v.pipe(
+  v.partial(CreateWorkspaceSchema),
+  v.check((input) => Object.keys(input).length > 0, 'Au moins un champ est requis'),
+);
 export type UpdateWorkspaceInput = v.InferOutput<typeof UpdateWorkspaceSchema>;
 
-export const CreateRoomSchema = v.omit(RoomSchema, [
-  "createdAt",
-  "updatedAt",
-  "id",
-  "workspaceId",
-]);
-export type CreateRoomInput = v.InferOutput<typeof CreateRoomSchema>;
+const IdSchema = v.pipe(v.string(), v.regex(/^[1-9]\d*$/));
 
-export const UpdateRoomSchema = v.partial(CreateRoomSchema);
-export type UpdateRoominput = v.InferOutput<typeof UpdateRoomSchema>;
+const PositiveIntegerQuerySchema = v.pipe(
+  v.string(),
+  v.regex(/^[1-9]\d*$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(1),
+);
+
+const LimitQuerySchema = v.pipe(
+  v.string(),
+  v.regex(/^(?:[1-9]\d?|100)$/),
+  v.transform(Number),
+  v.integer(),
+  v.minValue(1),
+  v.maxValue(100),
+);
+
+export const GetWorkspaceParamsSchema = v.object({
+  id: IdSchema,
+});
+
+export const UpdateWorkspaceParamsSchema = GetWorkspaceParamsSchema;
+
+export const WorkspaceListQueryParametersSchema = v.object({
+  city: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1))),
+  status: v.optional(v.enum(WorkspaceStatus)),
+  equipment: v.optional(
+    v.pipe(
+      v.string(),
+      v.description(
+        'Équipements séparés par des virgules; tous doivent être présents dans une même salle.',
+      ),
+      v.transform((value) => value.split(',').map((item) => item.trim())),
+      v.array(v.pipe(v.string(), v.nonEmpty())),
+    ),
+  ),
+  sortBy: v.optional(v.picklist(['name', 'city', 'createdAt']), 'name'),
+  sortOrder: v.optional(v.picklist(['asc', 'desc']), 'asc'),
+  page: v.optional(PositiveIntegerQuerySchema),
+  limit: v.optional(LimitQuerySchema),
+});
+
+export const WorkspaceListQuerySchema = v.pipe(
+  WorkspaceListQueryParametersSchema,
+  v.transform(({ page = 1, limit = 20, ...filters }) => ({
+    ...filters,
+    page,
+    limit,
+  })),
+);
+
+export type WorkspaceListQuery = v.InferOutput<typeof WorkspaceListQuerySchema>;

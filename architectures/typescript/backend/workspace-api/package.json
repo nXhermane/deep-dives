@@ -9,6 +9,7 @@
   "main": "src/index.ts",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "test": "node --test",
     "dev": "node --env-file=.env --watch src/index.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix && oxfmt",
