@@ -18,11 +18,21 @@ const WORKSPACE_COLUMNS = sql.raw(`
 `);
 
 export const workspaceQueries = {
-  async insert(pool: Pool, data: CreateWorkspaceInput): Promise<WorkspaceRecord> {
+  async insert(
+    pool: Pool,
+    data: CreateWorkspaceInput,
+    managerUserId: string | null = null,
+  ): Promise<WorkspaceRecord> {
     const query = sql`
-      insert into app.workspaces (name, address, city)
-      values (${data.name}, ${data.address}, ${data.city})
-      returning ${WORKSPACE_COLUMNS}
+        INSERT INTO
+            app.workspaces (name, address, city, manager_user_id)
+        VALUES
+            (
+                ${data.name},
+                ${data.address},
+                ${data.city},
+                ${managerUserId}
+            ) returning ${WORKSPACE_COLUMNS}
     `;
 
     const result = await pool.query<WorkspaceRecord>(query);
@@ -31,11 +41,24 @@ export const workspaceQueries = {
   },
   async findById(pool: Pool, id: string): Promise<WorkspaceRecord | null> {
     const query = sql`
-      select ${WORKSPACE_COLUMNS} from app.workspaces where id = ${id}
+        SELECT
+            ${WORKSPACE_COLUMNS}
+        FROM
+            app.workspaces
+        WHERE
+            id = ${id}
       `;
 
     const result = await pool.query<WorkspaceRecord>(query);
     return result.rows[0] ?? null;
+  },
+  async findManagerUserId(pool: Pool, id: string): Promise<string | null | undefined> {
+    const result = await pool.query<{ managerUserId: string | null }>(sql`
+      SELECT manager_user_id AS "managerUserId"
+      FROM app.workspaces
+      WHERE id = ${id}
+    `);
+    return result.rows[0]?.managerUserId;
   },
   async updateById(
     pool: Pool,
@@ -43,23 +66,28 @@ export const workspaceQueries = {
     data: UpdateWorkspaceInput,
   ): Promise<WorkspaceRecord | null> {
     const result = await pool.query<WorkspaceRecord>(sql`
-      UPDATE app.workspaces
-      SET name = COALESCE(${data.name ?? null}, name),
-          address = COALESCE(${data.address ?? null}, address),
-          city = COALESCE(${data.city ?? null}, city),
-          updated_at = now()
-      WHERE id = ${id}
-      RETURNING ${WORKSPACE_COLUMNS}
+        UPDATE app.workspaces
+        SET
+            name = COALESCE(${data.name ?? null}, name),
+            address = COALESCE(${data.address ?? null}, address),
+            city = COALESCE(${data.city ?? null}, city),
+            updated_at = now ()
+        WHERE
+            id = ${id} RETURNING ${WORKSPACE_COLUMNS}
     `);
     return result.rows[0] ?? null;
   },
   async toggleStatus(pool: Pool, id: string): Promise<boolean> {
     const result = await pool.query(sql`
-      UPDATE app.workspaces
-      SET status = CASE WHEN status = 'active' THEN 'inactive' ELSE 'active' END,
-          updated_at = now()
-      WHERE id = ${id}
-      RETURNING id
+        UPDATE app.workspaces
+        SET
+            status = CASE
+                WHEN status = 'active' THEN 'inactive'
+                ELSE 'active'
+            END,
+            updated_at = now ()
+        WHERE
+            id = ${id} returning id
     `);
     return (result.rowCount ?? 0) > 0;
   },
