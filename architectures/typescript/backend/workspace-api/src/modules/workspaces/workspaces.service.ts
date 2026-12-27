@@ -13,9 +13,10 @@ import { roomQueries } from '../rooms/rooms.queries.ts';
 export async function createWorkspace(
   pool: Pool,
   input: CreateWorkspaceInput,
+  managerUserId: string | null = null,
 ): Promise<WorkspaceRecord> {
   try {
-    return await workspaceQueries.insert(pool, input);
+    return await workspaceQueries.insert(pool, input, managerUserId);
   } catch (error) {
     if (
       error instanceof DatabaseError &&

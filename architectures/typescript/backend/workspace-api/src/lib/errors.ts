@@ -81,3 +81,14 @@ export class Conflict extends AppError {
     this.name = 'ConflictError';
   }
 }
+
+export class TooManyRequests extends AppError {
+  readonly statusCode = 429;
+  readonly code = 'too_many_requests';
+  readonly retryAfterMs?: number;
+  constructor(retryAfterMs?: number) {
+    super('Trop de tentatives. Réessayez plus tard.');
+    this.name = 'TooManyRequestsError';
+    this.retryAfterMs = retryAfterMs;
+  }
+}

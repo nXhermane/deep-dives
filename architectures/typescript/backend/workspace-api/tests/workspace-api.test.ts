@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
 import type { Pool, QueryConfig } from 'pg';
-import { safeParse } from 'valibot';
+import { parse, safeParse } from 'valibot';
 import { createApp } from '../src/app.ts';
+import { JwtSecretSchema } from '../src/lib/env.ts';
 import { validate } from '../src/middlewares/validate.ts';
 import { roomQueries } from '../src/modules/rooms/rooms.queries.ts';
 import { createRoom } from '../src/modules/rooms/rooms.service.ts';
@@ -234,7 +235,9 @@ test('room creation locks its parent and rejects inactive workspaces', async () 
 });
 
 test('OpenAPI and Swagger UI are served by the application', async (t) => {
-  const app = createApp(asPool({}));
+  const app = createApp(asPool({}), {
+    jwtSecret: parse(JwtSecretSchema, 'test-secret-with-at-least-thirty-two-bytes'),
+  });
   const server = app.listen(0);
   await once(server, 'listening');
   t.after(

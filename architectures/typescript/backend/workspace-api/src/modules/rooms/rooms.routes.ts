@@ -1,6 +1,10 @@
 import express from 'express';
 import type { Pool } from 'pg';
 import { validate } from '../../middlewares/validate.ts';
+import { authenticate } from '../../middlewares/authenticate.ts';
+import { authorize } from '../../middlewares/authorize.ts';
+import { requireWorkspaceManagement } from '../../middlewares/workspace-policy.ts';
+import { Permission } from '../auth/auth.policy.ts';
 import {
   CreateRoomSchema,
   CreateWorkspaceRoomParamsSchema,
@@ -8,9 +12,11 @@ import {
   RoomListQuerySchema,
 } from './rooms.types.ts';
 import { createRoom, getRoom, listRooms } from './rooms.service.ts';
+import type { JwtSecret } from '../../lib/env.ts';
 
-export const roomRouter = (pool: Pool) => {
+export const roomRouter = (pool: Pool, jwtSecret: JwtSecret) => {
   const router = express.Router();
+  const requireAuth = authenticate(pool, jwtSecret);
 
   router.post(
     '/workspaces/:workspaceId/rooms',
@@ -18,6 +24,9 @@ export const roomRouter = (pool: Pool) => {
       params: CreateWorkspaceRoomParamsSchema,
       body: CreateRoomSchema,
     }),
+    requireAuth,
+    authorize(Permission.ROOM_CREATE),
+    requireWorkspaceManagement(pool, 'workspaceId'),
     async (req, res) => {
       const room = await createRoom(pool, req.params.workspaceId, req.body);
       res.status(201).json({ roomId: room.id });
