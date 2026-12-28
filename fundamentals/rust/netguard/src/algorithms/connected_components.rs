@@ -6,12 +6,10 @@ pub fn connected_components(network: &Network, excluded: Option<usize>) -> usize
     let mut visited = FixedBitset::new(network.stations.len());
     let mut counter = 0;
     for (index, _) in network.stations.iter().enumerate() {
-        if visited.get(index) {
+        if visited.get(index) || Some(index) == excluded {
             continue;
         }
-        if Some(index) == excluded {
-            continue;
-        }
+
         counter += 1;
         dfs(network, index, &mut visited, excluded);
     }
@@ -50,6 +48,14 @@ mod tests {
         let network = network_with_edges(1, &[]);
 
         assert_eq!(connected_components(&network, None), 1);
+    }
+
+    #[test]
+    fn exclure_lunique_station_ne_laisse_aucune_composante() {
+        let network = network_with_edges(1, &[]);
+
+        assert_eq!(connected_components(&network, None), 1);
+        assert_eq!(connected_components(&network, Some(0)), 0);
     }
 
     #[test]
@@ -127,5 +133,13 @@ mod tests {
 
         assert_eq!(connected_components(&network, None), 1);
         assert_eq!(connected_components(&network, Some(1)), 1);
+    }
+
+    #[test]
+    fn exclure_une_station_dun_reseau_deja_deconnecte() {
+        let network = network_with_edges(5, &[(0, 1), (1, 2), (3, 4)]);
+
+        assert_eq!(connected_components(&network, None), 2);
+        assert_eq!(connected_components(&network, Some(1)), 3);
     }
 }
