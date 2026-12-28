@@ -27,8 +27,8 @@ impl Station {
     pub fn has_binding(&self, index: usize) -> bool {
         self.bindings.contains(&index)
     }
-    
-    pub fn bindings(&self) -> impl Iterator<Item= usize> {
+
+    pub fn bindings(&self) -> impl Iterator<Item = usize> {
         self.bindings.iter().copied()
     }
 }
