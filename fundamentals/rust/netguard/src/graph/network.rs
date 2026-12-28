@@ -13,7 +13,7 @@ impl Network {
         if let Some(_) = self.check_if_station_exist(&station.name) {
             return;
         }
-        
+
         self.stations.push(station);
         println!("Station ajoutée avec success.");
     }

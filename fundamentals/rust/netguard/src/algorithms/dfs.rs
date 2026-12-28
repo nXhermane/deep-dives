@@ -1,11 +1,11 @@
-use crate::structures::bitset::FixedBitset;
 use crate::Network;
+use crate::structures::bitset::FixedBitset;
 
-pub fn dfs(network: &Network, start: usize, visited: &mut FixedBitset) {
+pub fn dfs(network: &Network, start: usize, visited: &mut FixedBitset, excluded: Option<usize>) {
     let mut stack = vec![start];
 
     while let Some(current) = stack.pop() {
-        if visited.get(current) {
+        if Some(current) == excluded || visited.get(current) {
             continue;
         }
 
@@ -13,7 +13,7 @@ pub fn dfs(network: &Network, start: usize, visited: &mut FixedBitset) {
 
         if let Some(station) = network.stations.get(current) {
             for binding in station.bindings() {
-                if !visited.get(binding) {
+                if Some(binding) != excluded && !visited.get(binding) {
                     stack.push(binding);
                 }
             }
@@ -47,7 +47,7 @@ mod tests {
         let network = network_with_edges(4, &[(0, 1), (1, 2)]);
         let mut visited = FixedBitset::new(4);
 
-        dfs(&network, 1, &mut visited);
+        dfs(&network, 1, &mut visited, None);
 
         assert!(visited.get(0));
         assert!(visited.get(1));
@@ -60,7 +60,7 @@ mod tests {
         let network = network_with_edges(1, &[]);
         let mut visited = FixedBitset::new(1);
 
-        dfs(&network, 0, &mut visited);
+        dfs(&network, 0, &mut visited, None);
 
         assert!(visited.get(0));
     }
@@ -70,7 +70,7 @@ mod tests {
         let network = network_with_edges(3, &[(0, 1), (1, 2), (2, 0)]);
         let mut visited = FixedBitset::new(3);
 
-        dfs(&network, 0, &mut visited);
+        dfs(&network, 0, &mut visited, None);
 
         assert!(visited.get(0));
         assert!(visited.get(1));
